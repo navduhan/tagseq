@@ -1,0 +1,9 @@
+name: tagseq-blast
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.9
+  - blast>=2.14
+  - biopython>=1.81

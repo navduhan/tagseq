@@ -1,0 +1,4 @@
+sample_id	r1	r2	platform	virus
+sample1	data/sample1_R1.fastq.gz	data/sample1_R2.fastq.gz	illumina	ampv
+sample2	data/sample2_R1.fastq.gz	data/sample2_R2.fastq.gz	illumina	influenza
+sample3	data/sample3.fastq.gz	-	nanopore	ampv

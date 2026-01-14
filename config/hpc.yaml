@@ -1,0 +1,137 @@
+# =============================================================================
+# TAG-Seq HPC Configuration
+# =============================================================================
+# HPC-specific settings for running the pipeline on cluster environments
+# This file is sourced by run_hpc.sh and can be customized per-cluster
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# SLURM Settings
+# -----------------------------------------------------------------------------
+slurm:
+  # Default partition for most jobs
+  default_partition: "normal"
+  
+  # GPU partition for medaka (Nanopore variant calling)
+  gpu_partition: "gpu"
+  
+  # High-memory partition for assembly jobs (optional)
+  highmem_partition: "highmem"
+  
+  # Account/allocation to charge (leave empty if not required)
+  account: ""
+  
+  # QOS (Quality of Service) - leave empty if not required
+  qos: ""
+  
+  # Maximum walltime (format: D-HH:MM:SS or HH:MM:SS)
+  max_walltime: "24:00:00"
+  
+  # Email for job notifications
+  email: ""
+  email_type: "FAIL"  # NONE, BEGIN, END, FAIL, ALL
+
+# -----------------------------------------------------------------------------
+# Paths
+# -----------------------------------------------------------------------------
+paths:
+  # Scratch directory for intermediate files
+  # Jobs will use $SLURM_TMPDIR if available, otherwise this path
+  scratch: "/scratch/$USER/tagseq"
+  
+  # Location of input data (will be bound to container)
+  data_dir: "/data/projects/tagseq"
+  
+  # Location of results (will be bound to container)
+  results_dir: "/data/projects/tagseq/results"
+  
+  # Container image location
+  container: "/data/containers/tagseq.sif"
+  
+  # Reference databases location (shared across users)
+  databases: "/data/databases"
+
+# -----------------------------------------------------------------------------
+# Singularity Settings
+# -----------------------------------------------------------------------------
+singularity:
+  # Module to load (leave empty if singularity is in PATH)
+  module: "singularity/3.11"
+  
+  # Bind paths: host_path:container_path
+  # These directories will be accessible inside the container
+  bind_paths:
+    - "/data:/data"
+    - "/scratch:/scratch"
+    - "/home/$USER:/home/$USER"
+  
+  # Additional bind paths (optional, for custom data locations)
+  extra_binds: []
+  
+  # Enable NVIDIA GPU support for medaka
+  nvidia_gpu: true
+  
+  # Singularity cache directory
+  cache_dir: "/scratch/$USER/.singularity/cache"
+  
+  # Temporary directory for Singularity
+  tmp_dir: "/scratch/$USER/.singularity/tmp"
+
+# -----------------------------------------------------------------------------
+# Modules to Load
+# -----------------------------------------------------------------------------
+# List of modules to load before running the pipeline
+# These are loaded in order, so put dependencies first
+modules:
+  - "singularity/3.11"
+  # Add any other required modules here, e.g.:
+  # - "cuda/11.8"  # If GPU nodes require CUDA module
+
+# -----------------------------------------------------------------------------
+# Environment Variables
+# -----------------------------------------------------------------------------
+# Custom environment variables to set
+env_vars:
+  # Temporary directory (used by many tools)
+  TMPDIR: "/scratch/$USER/tmp"
+  
+  # Singularity-specific
+  SINGULARITY_CACHEDIR: "/scratch/$USER/.singularity/cache"
+  SINGULARITY_TMPDIR: "/scratch/$USER/.singularity/tmp"
+  
+  # Disable Python bytecode caching (avoids permission issues)
+  PYTHONDONTWRITEBYTECODE: "1"
+
+# -----------------------------------------------------------------------------
+# Resource Limits
+# -----------------------------------------------------------------------------
+resources:
+  # Maximum concurrent jobs
+  max_jobs: 50
+  
+  # Maximum jobs per rule (prevents one rule from consuming all slots)
+  max_jobs_per_rule: 20
+  
+  # Local cores (for rules that run on login node)
+  local_cores: 4
+
+# -----------------------------------------------------------------------------
+# Cluster-Specific Notes
+# -----------------------------------------------------------------------------
+# Add any cluster-specific notes or instructions here
+notes: |
+  SDSU HPC Cluster Configuration Notes:
+  
+  1. GPU nodes: The 'gpu' partition has NVIDIA GPUs for medaka.
+     Request with: --gres=gpu:1
+  
+  2. Memory: Most nodes have 128GB RAM. For assembly, use highmem
+     partition which has 256GB or more.
+  
+  3. Scratch: Use /scratch for intermediate files. It is purged
+     after 30 days, so copy results to /data when done.
+  
+  4. Storage quotas:
+     - Home: 50GB (for config and small files only)
+     - Data: 1TB (for input/output data)
+     - Scratch: 5TB (for intermediate files)

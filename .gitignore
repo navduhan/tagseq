@@ -1,0 +1,78 @@
+# =============================================================================
+# TAG-Seq .gitignore
+# =============================================================================
+
+# Snakemake
+.snakemake/
+*.snakemake.log
+
+# Results (user-generated)
+results/
+site/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+*.egg
+.pytest_cache/
+.ruff_cache/
+
+# Conda
+.conda/
+
+# Singularity
+*.sif
+.singularity/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+slurm-*.out
+
+# Temporary files
+*.tmp
+*.temp
+.tmp/
+
+# Data files (user should add their own)
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.bam.bai
+*.sam
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+
+# Keep example/template files
+!config/samples.tsv
+!resources/primers/*.bed
+
+# Environment files with secrets
+.env
+*.env.local
+
+# Backup files
+*.bak
+*.backup

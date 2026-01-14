@@ -1,0 +1,99 @@
+$schema: "http://json-schema.org/draft-07/schema#"
+description: "Schema for TAG-Seq pipeline configuration"
+type: object
+
+properties:
+  samples:
+    type: string
+    description: "Path to sample sheet TSV file"
+
+  platform:
+    type: string
+    enum: ["auto", "illumina", "nanopore"]
+    description: "Sequencing platform"
+
+  virus:
+    type: string
+    enum: ["ampv", "influenza"]
+    description: "Target virus type"
+
+  subtype_detection:
+    type: boolean
+    description: "Enable automatic subtype detection"
+
+  assembly_mode:
+    type: string
+    enum: ["reference", "denovo"]
+    description: "Assembly approach"
+
+  qc:
+    type: object
+    properties:
+      illumina:
+        type: object
+        properties:
+          min_length:
+            type: integer
+            minimum: 1
+          min_quality:
+            type: integer
+            minimum: 0
+          adapter_trim:
+            type: boolean
+      nanopore:
+        type: object
+        properties:
+          min_length:
+            type: integer
+            minimum: 1
+          min_quality:
+            type: integer
+            minimum: 0
+
+  consensus:
+    type: object
+    properties:
+      min_depth:
+        type: integer
+        minimum: 1
+      min_freq:
+        type: number
+        minimum: 0
+        maximum: 1
+      min_base_quality:
+        type: integer
+        minimum: 0
+
+  variants:
+    type: object
+    properties:
+      enabled:
+        type: boolean
+
+  annotation:
+    type: object
+    properties:
+      enabled:
+        type: boolean
+      build_db:
+        type: boolean
+
+  phylogeny:
+    type: object
+    properties:
+      enabled:
+        type: boolean
+      include_background:
+        type: boolean
+      background_dir:
+        type: string
+      bootstrap:
+        type: integer
+        minimum: 0
+
+  output_dir:
+    type: string
+    description: "Output directory path"
+
+required:
+  - samples

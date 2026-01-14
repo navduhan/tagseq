@@ -1,0 +1,165 @@
+# =============================================================================
+# TAG-Seq Pipeline Configuration
+# =============================================================================
+
+# Sample sheet path
+samples: "config/samples.tsv"
+
+# -----------------------------------------------------------------------------
+# Platform & Virus Settings
+# -----------------------------------------------------------------------------
+# Platform: auto | illumina | nanopore
+# 'auto' will detect based on read characteristics
+platform: auto
+
+# Virus: ampv | influenza
+virus: ampv
+
+# Enable automatic subtype detection via BLAST
+subtype_detection: true
+
+# -----------------------------------------------------------------------------
+# Assembly Settings
+# -----------------------------------------------------------------------------
+# Assembly mode: reference | denovo
+assembly_mode: reference
+
+# -----------------------------------------------------------------------------
+# Quality Control Thresholds
+# -----------------------------------------------------------------------------
+qc:
+  illumina:
+    min_length: 50
+    min_quality: 20
+    adapter_trim: true
+    cut_front: 0
+    cut_tail: 0
+  nanopore:
+    min_length: 200
+    min_quality: 10
+    headcrop: 50
+    tailcrop: 50
+
+# -----------------------------------------------------------------------------
+# Mapping Settings
+# -----------------------------------------------------------------------------
+mapping:
+  illumina:
+    min_mapping_quality: 30
+    mark_duplicates: true
+  nanopore:
+    min_mapping_quality: 20
+    preset: "map-ont"  # minimap2 preset
+
+# -----------------------------------------------------------------------------
+# Primer Trimming Settings
+# -----------------------------------------------------------------------------
+primers:
+  trim_primers: true
+  min_amplicon_depth: 20  # Flag amplicons below this depth
+  primer_files:
+    ampv_a: "resources/primers/ampv_a_primers.bed"
+    ampv_b: "resources/primers/ampv_b_primers.bed"
+    influenza_ha: "resources/primers/influenza/HA_primers.bed"
+    influenza_na: "resources/primers/influenza/NA_primers.bed"
+    influenza_internal: "resources/primers/influenza/internal_primers.bed"
+
+# -----------------------------------------------------------------------------
+# Consensus Calling Settings
+# -----------------------------------------------------------------------------
+consensus:
+  min_depth: 10          # Mask with N if depth below this
+  min_freq: 0.75         # Call base if frequency >= this
+  min_base_quality: 20   # Minimum base quality to count
+  min_insert_size: 0
+  max_insert_size: 0     # 0 = no filter
+
+# -----------------------------------------------------------------------------
+# Reference Genomes
+# -----------------------------------------------------------------------------
+references:
+  ampv:
+    a: "resources/references/ampv/ampv_a.fasta"
+    b: "resources/references/ampv/ampv_b.fasta"
+  influenza:
+    segments_dir: "resources/references/influenza/segments/"
+    # Individual segment files should be named: PB2.fasta, PB1.fasta, etc.
+
+# Annotations for SnpEff database building
+annotations:
+  ampv:
+    a: "resources/references/ampv/ampv_a.gff"
+    b: "resources/references/ampv/ampv_b.gff"
+  influenza:
+    gff_dir: "resources/references/influenza/annotations/"
+
+# -----------------------------------------------------------------------------
+# Subtype Detection (BLAST)
+# -----------------------------------------------------------------------------
+subtype_db:
+  ampv: "resources/blast_db/ampv_subtypes.fasta"
+  influenza: "resources/blast_db/influenza_subtypes.fasta"
+
+# -----------------------------------------------------------------------------
+# Variant Calling Settings
+# -----------------------------------------------------------------------------
+variants:
+  enabled: true
+  illumina:
+    caller: "bcftools"  # bcftools | freebayes
+    min_depth: 10
+    min_qual: 20
+    min_allele_freq: 0.25
+  nanopore:
+    caller: "medaka"
+    model: "r941_min_hac_g507"  # Medaka model
+
+# -----------------------------------------------------------------------------
+# Variant Annotation (SnpEff)
+# -----------------------------------------------------------------------------
+annotation:
+  enabled: true
+  build_db: true  # Build custom SnpEff database from GFF
+
+# -----------------------------------------------------------------------------
+# Phylogeny Settings
+# -----------------------------------------------------------------------------
+phylogeny:
+  enabled: true
+  aligner: "mafft"           # mafft | muscle
+  tree_builder: "iqtree"     # iqtree | fasttree
+  bootstrap: 1000            # UFBoot replicates (IQ-TREE)
+  model: "AUTO"              # AUTO for ModelFinder, or specify (e.g., GTR+G)
+  outgroup: null             # Optional: specify outgroup sequence ID
+  
+  # Background sequences for phylogeny
+  include_background: true
+  background_dir: "resources/background_sequences/"
+
+# -----------------------------------------------------------------------------
+# Reporting Settings
+# -----------------------------------------------------------------------------
+reporting:
+  generate_html: true
+  generate_pdf: false
+  coverage_plot_format: "png"  # png | svg | pdf
+
+# -----------------------------------------------------------------------------
+# Resource Settings
+# -----------------------------------------------------------------------------
+resources:
+  threads:
+    qc: 4
+    mapping: 8
+    assembly: 8
+    variants: 4
+    phylogeny: 4
+  memory:
+    default: "4G"
+    assembly: "16G"
+    phylogeny: "8G"
+
+# -----------------------------------------------------------------------------
+# Output Directory
+# -----------------------------------------------------------------------------
+output_dir: "results"

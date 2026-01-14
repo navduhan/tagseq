@@ -1,0 +1,11 @@
+name: tagseq-ivar
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.9
+  - ivar>=1.4
+  - samtools>=1.17
+  - bedtools>=2.30
+  - htslib>=1.17

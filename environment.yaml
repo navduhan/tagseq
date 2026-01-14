@@ -1,0 +1,81 @@
+# =============================================================================
+# TAG-Seq Pipeline - Combined Conda Environment
+# =============================================================================
+# This single environment contains all tools needed to run the pipeline.
+#
+# Installation:
+#   conda env create -f environment.yaml
+#   # or with mamba (faster):
+#   mamba env create -f environment.yaml
+#
+# Activation:
+#   conda activate tagseq
+#
+# =============================================================================
+
+name: tagseq
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+
+dependencies:
+  # Core
+  - python>=3.9
+  - pip
+  - snakemake>=7.0
+  
+  # QC & Trimming
+  - fastp>=0.23
+  - fastqc>=0.12
+  - multiqc>=1.14
+  - porechop>=0.2.4
+  - nanofilt>=2.8
+  - nanoplot>=1.41
+  
+  # Alignment
+  - bwa-mem2>=2.2
+  - minimap2>=2.24
+  - samtools>=1.17
+  - htslib>=1.17
+  - picard>=2.27
+  
+  # Assembly (for de novo option)
+  - spades>=3.15
+  - flye>=2.9
+  
+  # Primer Trimming & Consensus
+  - ivar>=1.4
+  - bedtools>=2.30
+  
+  # Variant Calling
+  - bcftools>=1.17
+  - freebayes>=1.3
+  - medaka>=1.8
+  
+  # Variant Annotation
+  - snpeff>=5.1
+  - snpsift>=5.1
+  
+  # Phylogenetics
+  - mafft>=7.5
+  - iqtree>=2.2
+  - fasttree>=2.1
+  
+  # BLAST (for subtype detection)
+  - blast>=2.14
+  
+  # Python packages for scripts/reporting
+  - pandas>=1.5
+  - numpy>=1.24
+  - matplotlib>=3.7
+  - seaborn>=0.12
+  - plotly>=5.14
+  - jinja2>=3.1
+  - biopython>=1.81
+  - pyyaml>=6.0
+  
+  # Utilities
+  - pigz
+  - tabix
+  - parallel

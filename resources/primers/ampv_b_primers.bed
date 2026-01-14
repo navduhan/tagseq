@@ -1,0 +1,32 @@
+# aMPV Subtype B Primer BED File Template
+# =========================================
+# Format: chrom  start  end  name  pool  strand
+# 
+# Instructions:
+# 1. Replace 'NC_YYYYYY' with your aMPV-B reference accession
+# 2. Update coordinates based on your primer positions
+# 3. Primer names should follow format: PREFIX_AMPLICON#_LEFT/RIGHT
+# 4. Pool alternates (1, 2) for tiling amplicons
+#
+# Example amplicon scheme for ~13kb aMPV genome with ~400bp amplicons:
+
+NC_YYYYYY	1	25	aMPV_B_1_LEFT	1	+
+NC_YYYYYY	380	405	aMPV_B_1_RIGHT	1	-
+NC_YYYYYY	350	375	aMPV_B_2_LEFT	2	+
+NC_YYYYYY	730	755	aMPV_B_2_RIGHT	2	-
+NC_YYYYYY	700	725	aMPV_B_3_LEFT	1	+
+NC_YYYYYY	1080	1105	aMPV_B_3_RIGHT	1	-
+NC_YYYYYY	1050	1075	aMPV_B_4_LEFT	2	+
+NC_YYYYYY	1430	1455	aMPV_B_4_RIGHT	2	-
+NC_YYYYYY	1400	1425	aMPV_B_5_LEFT	1	+
+NC_YYYYYY	1780	1805	aMPV_B_5_RIGHT	1	-
+NC_YYYYYY	1750	1775	aMPV_B_6_LEFT	2	+
+NC_YYYYYY	2130	2155	aMPV_B_6_RIGHT	2	-
+NC_YYYYYY	2100	2125	aMPV_B_7_LEFT	1	+
+NC_YYYYYY	2480	2505	aMPV_B_7_RIGHT	1	-
+NC_YYYYYY	2450	2475	aMPV_B_8_LEFT	2	+
+NC_YYYYYY	2830	2855	aMPV_B_8_RIGHT	2	-
+NC_YYYYYY	2800	2825	aMPV_B_9_LEFT	1	+
+NC_YYYYYY	3180	3205	aMPV_B_9_RIGHT	1	-
+NC_YYYYYY	3150	3175	aMPV_B_10_LEFT	2	+
+NC_YYYYYY	3530	3555	aMPV_B_10_RIGHT	2	-

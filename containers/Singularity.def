@@ -1,0 +1,228 @@
+Bootstrap: docker
+From: mambaorg/micromamba:1.5.1
+
+%labels
+    Maintainer TAG-Seq Pipeline
+    Description Container for TAG-Seq: Targeted Amplicon Genome Sequencing Pipeline
+    Version 1.0.0
+
+%files
+    workflow/envs/*.yaml /opt/tagseq/envs/
+    workflow/ /opt/tagseq/workflow/
+    config/ /opt/tagseq/config/
+    schemas/ /opt/tagseq/schemas/
+    resources/ /opt/tagseq/resources/
+
+%post
+    # Install all tools into a single environment
+    micromamba create -n tagseq -y
+    micromamba install -n tagseq -y -c bioconda -c conda-forge -c nvidia \
+        python>=3.9 \
+        snakemake>=7.0 \
+        fastp>=0.23 \
+        fastqc>=0.12 \
+        multiqc>=1.14 \
+        porechop>=0.2.4 \
+        nanofilt>=2.8 \
+        nanoplot>=1.41 \
+        bwa-mem2>=2.2 \
+        minimap2>=2.24 \
+        samtools>=1.17 \
+        picard>=2.27 \
+        spades>=3.15 \
+        flye>=2.9 \
+        ivar>=1.4 \
+        bedtools>=2.30 \
+        bcftools>=1.17 \
+        freebayes>=1.3 \
+        medaka>=1.8 \
+        snpeff>=5.1 \
+        snpsift>=5.1 \
+        mafft>=7.5 \
+        iqtree>=2.2 \
+        fasttree>=2.1 \
+        pandas>=1.5 \
+        matplotlib>=3.7 \
+        seaborn>=0.12 \
+        plotly>=5.14 \
+        jinja2>=3.1 \
+        biopython>=1.81 \
+        blast>=2.14 \
+        pigz \
+        tabix \
+        pyyaml
+    
+    micromamba clean --all -y
+    
+    # Create directories for bind mounts
+    mkdir -p /data /scratch /home /work
+    
+    # Set up NVIDIA/CUDA paths for GPU support (medaka)
+    # These will be populated when container is run with --nv flag
+    mkdir -p /usr/local/cuda
+    
+    # Create wrapper script for medaka that checks for GPU
+    cat > /opt/conda/envs/tagseq/bin/medaka-gpu-check << 'EOF'
+#!/bin/bash
+# Check if GPU is available and set appropriate environment
+if command -v nvidia-smi &> /dev/null && nvidia-smi &> /dev/null; then
+    echo "GPU detected, using GPU acceleration for medaka"
+    export TF_FORCE_GPU_ALLOW_GROWTH=true
+else
+    echo "No GPU detected, running medaka on CPU (slower)"
+fi
+exec medaka "$@"
+EOF
+    chmod +x /opt/conda/envs/tagseq/bin/medaka-gpu-check
+
+%environment
+    export PATH="/opt/conda/envs/tagseq/bin:$PATH"
+    export MAMBA_ROOT_PREFIX="/opt/conda"
+    
+    # TensorFlow settings for GPU (medaka)
+    export TF_CPP_MIN_LOG_LEVEL=2
+    export TF_FORCE_GPU_ALLOW_GROWTH=true
+    
+    # Locale settings
+    export LC_ALL=C.UTF-8
+    export LANG=C.UTF-8
+    
+    # Python settings
+    export PYTHONDONTWRITEBYTECODE=1
+    export PYTHONUNBUFFERED=1
+
+%runscript
+    exec snakemake "$@"
+
+%test
+    # Verify key tools are installed
+    echo "Testing container installation..."
+    
+    snakemake --version
+    fastp --version
+    bwa-mem2 version 2>&1 | head -1
+    minimap2 --version
+    samtools --version | head -1
+    bcftools --version | head -1
+    ivar version 2>&1 | head -1
+    mafft --version 2>&1
+    iqtree2 --version | head -1
+    medaka --version
+    
+    echo "All tools installed successfully!"
+
+%help
+    TAG-Seq: Targeted Amplicon Genome Sequencing Pipeline
+    
+    This container includes all tools needed to run the TAG-Seq pipeline
+    for processing amplicon sequencing data from aMPV and Influenza viruses.
+    
+    ============================================================================
+    USAGE
+    ============================================================================
+    
+    Basic usage:
+        singularity run tagseq.sif --snakefile /path/to/Snakefile --cores 8
+        singularity exec tagseq.sif snakemake --help
+    
+    With bind paths (required for accessing data):
+        singularity run --bind /data:/data,/scratch:/scratch tagseq.sif \
+            --snakefile /path/to/Snakefile --cores 8
+    
+    With GPU support (for medaka):
+        singularity run --nv --bind /data:/data tagseq.sif \
+            --snakefile /path/to/Snakefile --cores 8
+    
+    ============================================================================
+    BIND PATHS
+    ============================================================================
+    
+    The container needs access to your data directories. Common bind paths:
+    
+        --bind /home/$USER:/home/$USER     # Home directory
+        --bind /data:/data                 # Data storage
+        --bind /scratch:/scratch           # Scratch space
+        --bind /work:/work                 # Work directory
+    
+    These can be combined:
+        --bind /home/$USER:/home/$USER,/data:/data,/scratch:/scratch
+    
+    ============================================================================
+    GPU SUPPORT
+    ============================================================================
+    
+    Medaka (Nanopore variant caller) can use GPU acceleration. To enable:
+    
+    1. Run on a GPU node with NVIDIA drivers
+    2. Use the --nv flag with Singularity:
+       
+       singularity exec --nv tagseq.sif medaka ...
+    
+    The container will automatically detect if a GPU is available.
+    
+    ============================================================================
+    SLURM INTEGRATION
+    ============================================================================
+    
+    For SLURM clusters, use the provided profile:
+    
+        snakemake --profile profiles/slurm \
+            --use-singularity \
+            --singularity-args "--bind /data:/data,/scratch:/scratch --nv"
+    
+    Or use the convenience script:
+    
+        ./run_hpc.sh
+    
+    ============================================================================
+    INCLUDED TOOLS
+    ============================================================================
+    
+    QC & Trimming:
+        - fastp (Illumina QC/trimming)
+        - porechop (Nanopore adapter removal)
+        - nanofilt (Nanopore quality filtering)
+        - fastqc, nanoplot, multiqc (QC reports)
+    
+    Alignment:
+        - bwa-mem2 (Illumina)
+        - minimap2 (Nanopore)
+        - samtools, picard
+    
+    Assembly:
+        - spades (Illumina de novo)
+        - flye (Nanopore de novo)
+    
+    Primer Trimming & Consensus:
+        - ivar
+        - bedtools
+    
+    Variant Calling:
+        - bcftools
+        - freebayes
+        - medaka (Nanopore, GPU-accelerated)
+    
+    Annotation:
+        - snpeff, snpsift
+    
+    Phylogeny:
+        - mafft
+        - iqtree
+        - fasttree
+    
+    Other:
+        - blast
+        - python3 with pandas, matplotlib, seaborn, biopython
+    
+    ============================================================================
+    BUILDING THE CONTAINER
+    ============================================================================
+    
+    Build with sudo (recommended):
+        sudo singularity build tagseq.sif Singularity.def
+    
+    Build without sudo (requires fakeroot):
+        singularity build --fakeroot tagseq.sif Singularity.def
+    
+    Build on a system without Singularity (using remote builder):
+        singularity build --remote tagseq.sif Singularity.def

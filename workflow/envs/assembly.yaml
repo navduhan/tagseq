@@ -1,0 +1,12 @@
+name: tagseq-assembly
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.9
+  - spades>=3.15
+  - flye>=2.9
+  - medaka>=1.8
+  - minimap2>=2.24
+  - samtools>=1.17

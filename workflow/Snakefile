@@ -1,0 +1,114 @@
+"""
+TAG-Seq: Targeted Amplicon Genome Sequencing Pipeline
+======================================================
+A Snakemake workflow for processing amplicon sequencing data from
+aMPV (Avian Metapneumovirus) and Avian Influenza viruses.
+
+Supports: Illumina (paired-end) and Oxford Nanopore platforms
+"""
+
+import os
+import pandas as pd
+from pathlib import Path
+from snakemake.utils import validate, min_version
+
+# Require minimum Snakemake version
+min_version("7.0")
+
+# Load configuration
+configfile: "config/config.yaml"
+validate(config, schema="../schemas/config.schema.yaml")
+
+# Load sample sheet
+samples = pd.read_csv(config["samples"], sep="\t", dtype=str).set_index("sample_id", drop=False)
+validate(samples, schema="../schemas/samples.schema.yaml")
+
+# Helper functions
+def get_samples():
+    """Return list of all sample IDs."""
+    return samples["sample_id"].tolist()
+
+def get_platform(sample):
+    """Get sequencing platform for a sample."""
+    return samples.loc[sample, "platform"]
+
+def get_virus(sample):
+    """Get virus type for a sample."""
+    return samples.loc[sample, "virus"]
+
+def get_r1(sample):
+    """Get R1 fastq path for a sample."""
+    return samples.loc[sample, "r1"]
+
+def get_r2(sample):
+    """Get R2 fastq path for a sample (empty string if single-end)."""
+    r2 = samples.loc[sample, "r2"]
+    if pd.isna(r2) or r2 == "-" or r2 == "":
+        return ""
+    return r2
+
+def is_paired(sample):
+    """Check if sample has paired-end reads."""
+    return get_r2(sample) != ""
+
+def get_final_outputs():
+    """Determine all final output files based on config."""
+    outputs = []
+    
+    for sample in get_samples():
+        # QC outputs
+        outputs.append(f"results/qc/{sample}_qc_report.html")
+        
+        # Consensus outputs
+        outputs.append(f"results/consensus/{sample}.consensus.fasta")
+        
+        # Coverage outputs
+        outputs.append(f"results/coverage/{sample}.depth.tsv")
+        outputs.append(f"results/coverage/plots/{sample}_coverage.png")
+        
+        # Variant outputs
+        if config.get("variants", {}).get("enabled", True):
+            outputs.append(f"results/variants/{sample}.vcf.gz")
+            if config.get("annotation", {}).get("enabled", True):
+                outputs.append(f"results/variants/{sample}.annotated.vcf")
+        
+        # Per-sample report
+        outputs.append(f"results/reports/{sample}_report.html")
+    
+    # Phylogeny outputs
+    if config.get("phylogeny", {}).get("enabled", True):
+        outputs.append("results/phylogeny/tree.nwk")
+        outputs.append("results/phylogeny/tree.png")
+    
+    # Summary report
+    outputs.append("results/reports/run_summary.html")
+    outputs.append("results/qc/multiqc_report.html")
+    
+    return outputs
+
+# Include rule modules
+include: "rules/common.smk"
+include: "rules/platform_detect.smk"
+include: "rules/subtype_detect.smk"
+include: "rules/qc.smk"
+include: "rules/assembly_reference.smk"
+include: "rules/primer_mapping.smk"
+include: "rules/consensus.smk"
+include: "rules/variants.smk"
+include: "rules/annotation.smk"
+include: "rules/phylogeny.smk"
+include: "rules/reporting.smk"
+
+# Target rule
+rule all:
+    input:
+        get_final_outputs()
+
+# Rule to generate sample report
+rule generate_sample_list:
+    output:
+        "results/samples.txt"
+    run:
+        with open(output[0], "w") as f:
+            for sample in get_samples():
+                f.write(f"{sample}\n")

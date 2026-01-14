@@ -1,0 +1,17 @@
+# Influenza NA Segment Primer BED File Template
+# ===============================================
+# Format: chrom  start  end  name  pool  strand
+# 
+# For Avian Influenza NA segment (~1.4kb)
+# Replace 'NA_N1' with your reference segment name/accession
+# 
+# Example amplicon scheme with ~400bp amplicons:
+
+NA_N1	1	25	FLU_NA_1_LEFT	1	+
+NA_N1	380	405	FLU_NA_1_RIGHT	1	-
+NA_N1	350	375	FLU_NA_2_LEFT	2	+
+NA_N1	730	755	FLU_NA_2_RIGHT	2	-
+NA_N1	700	725	FLU_NA_3_LEFT	1	+
+NA_N1	1080	1105	FLU_NA_3_RIGHT	1	-
+NA_N1	1050	1075	FLU_NA_4_LEFT	2	+
+NA_N1	1410	1435	FLU_NA_4_RIGHT	2	-

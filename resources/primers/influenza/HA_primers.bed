@@ -1,0 +1,19 @@
+# Influenza HA Segment Primer BED File Template
+# ===============================================
+# Format: chrom  start  end  name  pool  strand
+# 
+# For Avian Influenza HA segment (~1.7kb)
+# Replace 'HA_H5N1' with your reference segment name/accession
+# 
+# Example amplicon scheme with ~400bp amplicons:
+
+HA_H5N1	1	25	FLU_HA_1_LEFT	1	+
+HA_H5N1	380	405	FLU_HA_1_RIGHT	1	-
+HA_H5N1	350	375	FLU_HA_2_LEFT	2	+
+HA_H5N1	730	755	FLU_HA_2_RIGHT	2	-
+HA_H5N1	700	725	FLU_HA_3_LEFT	1	+
+HA_H5N1	1080	1105	FLU_HA_3_RIGHT	1	-
+HA_H5N1	1050	1075	FLU_HA_4_LEFT	2	+
+HA_H5N1	1430	1455	FLU_HA_4_RIGHT	2	-
+HA_H5N1	1400	1425	FLU_HA_5_LEFT	1	+
+HA_H5N1	1750	1775	FLU_HA_5_RIGHT	1	-

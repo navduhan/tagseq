@@ -1,0 +1,168 @@
+# =============================================================================
+# TAG-Seq SLURM Profile Configuration
+# =============================================================================
+# This profile configures Snakemake to submit jobs via SLURM
+#
+# Usage:
+#   snakemake --profile profiles/slurm
+#
+# =============================================================================
+
+# Use SLURM executor
+executor: slurm
+
+# Maximum number of concurrent jobs
+jobs: 50
+
+# Wait time for filesystem latency (seconds)
+latency-wait: 120
+
+# Restart failed jobs
+restart-times: 2
+
+# Keep going if a job fails
+keep-going: true
+
+# Print shell commands
+printshellcmds: true
+
+# Use Singularity containers
+use-singularity: true
+
+# Singularity arguments (bind paths configured in run_hpc.sh)
+# singularity-args will be passed via command line
+
+# Rerun triggers
+rerun-triggers:
+  - mtime
+  - params
+  - input
+  - software-env
+
+# Default resources (can be overridden per-rule)
+default-resources:
+  slurm_partition: "normal"
+  mem_mb: 4000
+  runtime: 60  # minutes
+  cpus_per_task: 1
+  slurm_extra: "'--mail-type=FAIL'"
+
+# Set resource scopes
+set-resources:
+  # QC rules - lightweight
+  fastp_paired:
+    cpus_per_task: 4
+    mem_mb: 8000
+    runtime: 30
+  fastp_single:
+    cpus_per_task: 4
+    mem_mb: 8000
+    runtime: 30
+  fastqc:
+    cpus_per_task: 2
+    mem_mb: 4000
+    runtime: 30
+  porechop:
+    cpus_per_task: 4
+    mem_mb: 8000
+    runtime: 60
+  nanofilt:
+    cpus_per_task: 1
+    mem_mb: 4000
+    runtime: 30
+  nanoplot:
+    cpus_per_task: 4
+    mem_mb: 8000
+    runtime: 30
+  multiqc:
+    cpus_per_task: 1
+    mem_mb: 4000
+    runtime: 30
+
+  # Alignment rules - heavier
+  bwa_mem2_paired:
+    cpus_per_task: 8
+    mem_mb: 16000
+    runtime: 120
+  bwa_mem2_single:
+    cpus_per_task: 8
+    mem_mb: 16000
+    runtime: 120
+  minimap2_nanopore:
+    cpus_per_task: 8
+    mem_mb: 16000
+    runtime: 120
+  sort_bam:
+    cpus_per_task: 4
+    mem_mb: 8000
+    runtime: 60
+  markdup_illumina:
+    cpus_per_task: 2
+    mem_mb: 16000
+    runtime: 60
+
+  # Primer trimming & consensus
+  ivar_trim:
+    cpus_per_task: 1
+    mem_mb: 4000
+    runtime: 30
+  ivar_consensus:
+    cpus_per_task: 1
+    mem_mb: 4000
+    runtime: 30
+
+  # Variant calling
+  bcftools_mpileup:
+    cpus_per_task: 2
+    mem_mb: 8000
+    runtime: 60
+  medaka_consensus:
+    cpus_per_task: 8
+    mem_mb: 16000
+    runtime: 120
+    slurm_partition: "gpu"
+    slurm_extra: "'--gres=gpu:1 --mail-type=FAIL'"
+
+  # Annotation
+  build_snpeff_db:
+    cpus_per_task: 1
+    mem_mb: 8000
+    runtime: 30
+  annotate_variants:
+    cpus_per_task: 1
+    mem_mb: 8000
+    runtime: 30
+
+  # Phylogeny - can be slow
+  mafft_align:
+    cpus_per_task: 8
+    mem_mb: 16000
+    runtime: 120
+  iqtree:
+    cpus_per_task: 8
+    mem_mb: 16000
+    runtime: 480
+  fasttree:
+    cpus_per_task: 4
+    mem_mb: 8000
+    runtime: 60
+
+  # Assembly (de novo) - very heavy
+  spades:
+    cpus_per_task: 16
+    mem_mb: 64000
+    runtime: 480
+  flye:
+    cpus_per_task: 16
+    mem_mb: 64000
+    runtime: 480
+
+# Local rules (don't submit to cluster)
+local-cores: 4
+localrules:
+  - all
+  - generate_sample_list
+  - rename_consensus_header
+  - combine_consensus
+  - collect_background_sequences
+  - combine_for_phylogeny

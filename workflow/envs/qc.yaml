@@ -1,0 +1,14 @@
+name: tagseq-qc
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.9
+  - fastp>=0.23
+  - fastqc>=0.12
+  - multiqc>=1.14
+  - porechop>=0.2.4
+  - nanofilt>=2.8
+  - nanoplot>=1.41
+  - pigz

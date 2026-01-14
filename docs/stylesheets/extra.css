@@ -1,0 +1,35 @@
+/* Extra styles for TAG-Seq documentation */
+
+/* Code block styling */
+.md-typeset code {
+  font-size: 0.85em;
+}
+
+/* Table styling */
+.md-typeset table:not([class]) {
+  font-size: 0.85em;
+}
+
+/* Admonition styling */
+.md-typeset .admonition {
+  font-size: 0.9em;
+}
+
+/* Pipeline diagram styling */
+.md-typeset pre code {
+  white-space: pre;
+}
+
+/* Custom header for pipeline sections */
+.md-typeset h2 {
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  padding-bottom: 0.3em;
+}
+
+/* Responsive tables */
+@media screen and (max-width: 76.1875em) {
+  .md-typeset table:not([class]) {
+    display: block;
+    overflow-x: auto;
+  }
+}

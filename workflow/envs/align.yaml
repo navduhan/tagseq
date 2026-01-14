@@ -1,0 +1,11 @@
+name: tagseq-align
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.9
+  - bwa-mem2>=2.2
+  - minimap2>=2.24
+  - samtools>=1.17
+  - picard>=2.27

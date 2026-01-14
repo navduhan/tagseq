@@ -1,0 +1,11 @@
+name: tagseq-phylogeny
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.9
+  - mafft>=7.5
+  - iqtree>=2.2
+  - fasttree>=2.1
+  - biopython>=1.81

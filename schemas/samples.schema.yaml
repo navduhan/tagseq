@@ -1,0 +1,33 @@
+$schema: "http://json-schema.org/draft-07/schema#"
+description: "Schema for TAG-Seq sample sheet"
+type: object
+
+properties:
+  sample_id:
+    type: string
+    pattern: "^[A-Za-z0-9_-]+$"
+    description: "Unique sample identifier (alphanumeric, underscores, hyphens)"
+
+  r1:
+    type: string
+    description: "Path to R1 (or single-end) FASTQ file"
+
+  r2:
+    type: string
+    description: "Path to R2 FASTQ file (use '-' for single-end/Nanopore)"
+
+  platform:
+    type: string
+    enum: ["auto", "illumina", "nanopore"]
+    description: "Sequencing platform for this sample"
+
+  virus:
+    type: string
+    enum: ["ampv", "influenza"]
+    description: "Target virus for this sample"
+
+required:
+  - sample_id
+  - r1
+  - platform
+  - virus
